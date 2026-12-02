@@ -133,20 +133,44 @@ public sealed class Mesh : IDisposable
     /// </summary>
     public void ComputeNormals()
     {
-        if (Primitive != PrimitiveType.Triangles) return;
+        if (Primitive != PrimitiveType.Triangles)
+            return;
 
-        // TODO 8.5: calculul normalelor din triunghiuri
-        //   1. un tablou normals cu VertexCount vectori, inițial (0, 0, 0);
-        //   2. pentru fiecare triunghi (indicii Indices[t], Indices[t + 1], Indices[t + 2], cu t din 3 în 3):
-        //      pozițiile pa, pb, pc (GetPosition), normala feței Vector3.Cross(pb - pa, pc - pa),
-        //      adunată la normals[a], normals[b] și normals[c];
-        //   3. pentru fiecare vârf: SetNormal(v, normals[v] / lungimea lui) (atenție la lungimea 0).
-        //   Până atunci, toate normalele sunt "în sus":
-        for (int v = 0; v < VertexCount; v++) SetNormal(v, Vector3.UnitY);
-        if (!_warned)
+        // Vectori pentru acumularea normalelor fiecarui varf
+        Vector3[] normals = new Vector3[VertexCount];
+
+        // Parcurgem triunghiurile
+        for (int t = 0; t < Indices.Length; t += 3)
         {
-            _warned = true;
-            ConsolePanel.PrintMessage("Mesh.ComputeNormals: toate normalele sunt (0, 1, 0) – TODO 8.5");
+            int a = (int)Indices[t];
+            int b = (int)Indices[t + 1];
+            int c = (int)Indices[t + 2];
+
+            // Pozitiile celor trei varfuri
+            Vector3 pa = GetPosition(a);
+            Vector3 pb = GetPosition(b);
+            Vector3 pc = GetPosition(c);
+
+            // Normala triunghiului
+            Vector3 faceNormal = Vector3.Cross(pb - pa, pc - pa);
+
+            // Adaugam normala la fiecare varf
+            normals[a] += faceNormal;
+            normals[b] += faceNormal;
+            normals[c] += faceNormal;
+        }
+
+        // Normalizam normalele fiecarui varf
+        for (int i = 0; i < VertexCount; i++)
+        {
+            Vector3 normal;
+
+            if (normals[i].LengthSquared > 0.000001f)
+                normal = Vector3.Normalize(normals[i]);
+            else
+                normal = Vector3.UnitY;
+
+            SetNormal(i, normal);
         }
 
         UpdateVertices();
