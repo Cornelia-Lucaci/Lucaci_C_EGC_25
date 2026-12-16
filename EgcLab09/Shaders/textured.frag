@@ -37,6 +37,7 @@ void main()
     // TODO 9.7* (a): texelii cu alfa mai mic decat uAlphaCutoff nu se deseneaza (discard)
 
     if (uShowUV) albedo = vec3(fract(vUV), 0.0);
+    if (texel.a < uAlphaCutoff) discard;
 
     // Iluminarea Phong (laboratorul 8, TODO 8.4), completa.
     vec3 N = normalize(vNormal);
@@ -56,6 +57,8 @@ void main()
     vec3 color = uKa * albedo + (uKd * diffuse * albedo + ks * specular) * uLightColor;
 
     // TODO 9.7* (b): luminile de noapte, adaugate acolo unde lumina nu ajunge
+    float night = 1.0 - smoothstep(-0.05, 0.25, dot(N, L));
+    color += texture(uNightMap, vUV).rgb * night;
 
     FragColor = vec4(color, texel.a);
 }
