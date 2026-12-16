@@ -149,11 +149,22 @@ public sealed class LabScene : Scene
         int[] numbers = { 1, 2, 6, 5, 3, 4 };
 
         // TODO 9.3: coordonatele (u, v) ale fiecărei fețe, în celula numărului ei din atlas
-        //   Pentru fiecare față (0..5): n = numbers[face] − 1, coloana n % 3, rândul n / 3;
-        //   colțul stânga-jos al celulei: (coloana / 3, rândul de sus ? 0.5 : 0), dimensiunea celulei (1/3, 1/2);
-        //   pentru cele 4 vârfuri ale feței (v = 4 · face + 0..3): uv = mesh.GetUV(v), apoi
-        //   mesh.SetUV(v, colț + uv * dimensiune) (Vector2 * Vector2 se înmulțesc pe componente).
-        //   La sfârșit, mesh.UpdateVertices(). Până atunci, fiecare față arată tot atlasul.
+        for (int face = 0; face < 6; face++)
+        {
+            int n = numbers[face] - 1;
+            int col = n % 3;
+            int row = n / 3;                                      // 0 = rândul de sus
+            var corner = new Vector2(col / 3.0f, row == 0 ? 0.5f : 0.0f);
+            var size = new Vector2(1.0f / 3.0f, 0.5f);
+
+            for (int k = 0; k < 4; k++)
+            {
+                int v = 4 * face + k;
+                mesh.SetUV(v, corner + mesh.GetUV(v) * size);
+            }
+        }
+        mesh.UpdateVertices();
+
         return mesh;
     }
 
