@@ -50,18 +50,12 @@ public sealed class Material
     public void BindTextures(Shader shader)
     {
         // TODO 9.6 (a): fiecare textură la unitatea ei (0, 1, 2...) și numărul unității în uniforma sampler
-        //   Pentru unit = 0, 1, ... Textures.Count - 1: Textures[unit].Texture.Use(unit);
-        //   și shader.SetInt(Textures[unit].Sampler, unit). La sfârșit, GL.ActiveTexture(TextureUnit.Texture0).
-        //   Până atunci se leagă DOAR prima textură, la unitatea 0. Uniformele sampler nesetate au valoarea 0,
-        //   deci TOATE citesc prima textură.
-        if (Textures.Count == 0) return;
-        Textures[0].Texture.Use(0);
-        shader.SetInt(Textures[0].Sampler, 0);
-        if (Textures.Count > 1 && !_warned)
+        for (int unit = 0; unit < Textures.Count; unit++)
         {
-            _warned = true;
-            ConsolePanel.PrintMessage("Material.BindTextures: se leagă doar prima textură a fiecărui material – TODO 9.6");
+            Textures[unit].Texture.Use(unit);
+            shader.SetInt(Textures[unit].Sampler, unit);
         }
+        GL.ActiveTexture(TextureUnit.Texture0);
     }
 
     private static bool _warned;

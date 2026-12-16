@@ -51,7 +51,7 @@ void main()
     }
 
     // TODO 9.6 (b): intensitatea reflexiei inmultita cu harta speculara (canalul r)
-    float ks = uKs;
+    float ks = uKs * texture(uSpecularMap, vUV).r;
 
     vec3 color = uKa * albedo + (uKd * diffuse * albedo + ks * specular) * uLightColor;
 
