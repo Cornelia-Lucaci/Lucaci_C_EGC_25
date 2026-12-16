@@ -31,9 +31,8 @@ out vec4 FragColor;
 void main()
 {
     // TODO 9.2: culoarea suprafetei din textura (texelul din punctul vUV), inmultita cu vBase
-    //   Pana atunci, culoarea arata coordonatele (u, v): rosu = u, verde = v (fract = partea fractionara).
-    vec4 texel = vec4(1.0);
-    vec3 albedo = vec3(fract(vUV), 0.0) * vBase;
+    vec4 texel = texture(uDiffuseMap, vUV);
+    vec3 albedo = texel.rgb * vBase;
 
     // TODO 9.7* (a): texelii cu alfa mai mic decat uAlphaCutoff nu se deseneaza (discard)
 
