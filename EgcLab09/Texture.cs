@@ -120,11 +120,13 @@ public sealed class Texture : IDisposable
         GL.BindTexture(TextureTarget.Texture2D, Handle);
 
         // TODO 9.5: cele trei moduri de filtrare
-        //   Nearest   → MinFilter Nearest,            MagFilter Nearest;
-        //   Linear    → MinFilter Linear,             MagFilter Linear;
-        //   Trilinear → MinFilter LinearMipmapLinear, MagFilter Linear.
-        //   (o expresie switch care întoarce perechea (min, mag)). Până atunci, oricare ar fi modul:
-        (TextureMinFilter min, TextureMagFilter mag) = (TextureMinFilter.LinearMipmapLinear, TextureMagFilter.Linear);
+        (TextureMinFilter min, TextureMagFilter mag) = filter switch
+        {
+            TextureFilter.Nearest => (TextureMinFilter.Nearest, TextureMagFilter.Nearest),
+            TextureFilter.Linear => (TextureMinFilter.Linear, TextureMagFilter.Linear),
+            _ => (TextureMinFilter.LinearMipmapLinear, TextureMagFilter.Linear), // Trilinear
+        };
+
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)min);
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)mag);
     }
