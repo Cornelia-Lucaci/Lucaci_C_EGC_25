@@ -32,8 +32,7 @@ void main()
     vBase = aColor * uTint.rgb;
 
     // TODO 9.4: repetarea (uTiling) si deplasarea in timp (uScroll, uTime) a texturii
-    //   Inmultiti aUV cu uTiling si adunati uScroll * uTime (sectiunea 4.1).
-    vUV = aUV;
+    vUV = aUV * uTiling + uScroll * uTime;
 
     gl_Position = uProjection * uView * world;
 }
