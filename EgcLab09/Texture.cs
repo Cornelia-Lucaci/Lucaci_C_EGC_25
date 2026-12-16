@@ -85,19 +85,13 @@ public sealed class Texture : IDisposable
         _all.Add(this);
 
         // TODO 9.1: obiectul textură și copierea pixelilor în memoria plăcii video
-        //   1. Handle = GL.GenTexture(); apoi GL.BindTexture(TextureTarget.Texture2D, Handle);
-        //   2. GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba8, width, height, 0,
-        //                    PixelFormat.Rgba, PixelType.UnsignedByte, rgba);
-        //   3. GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
-        //   4. SetWrap(Wrap); SetFilter(Filter);
-        //   Până atunci textura nu există: shaderele citesc negru.
-        if (!_warned)
-        {
-            _warned = true;
-            ConsolePanel.PrintMessage("Texture: pixelii nu sunt trimiși plăcii video – TODO 9.1");
-        }
-
-        GL.BindTexture(TextureTarget.Texture2D, 0);
+        Handle = GL.GenTexture();
+        GL.BindTexture(TextureTarget.Texture2D, Handle);
+        GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba8, width, height, 0,
+                      PixelFormat.Rgba, PixelType.UnsignedByte, rgba);
+        GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
+        SetWrap(Wrap);
+        SetFilter(Filter);
     }
 
     private static bool _warned;
